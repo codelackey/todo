@@ -14,7 +14,6 @@
 <body>
   <main class="app">
     <h1>Tasks</h1>
-
     <form id="todo-form" class="todo-form">
       <div class="form-row">
         <input 
@@ -31,18 +30,17 @@
           type="text"
           onfocus="this.type='date'"
           onblur="if(!this.value) this.type='text'"
-          placeholder="Target date"
+          placeholder="Optional target date"
           aria-label="Target due date"
           title="Optional target due date"
         >
-        <button type="submit" title="Add task to list">Add</button>
       </div>
       <div class="form-row">
         <input 
           id="todo-category" 
           type="text" 
           list="category-suggestions"
-          placeholder="Category (e.g., Shopping)" 
+          placeholder="Optional category" 
           aria-label="Task category"
           title="Optional category (type new or pick existing)"
           autocomplete="off"
@@ -57,6 +55,7 @@
           autocomplete="off"
         >
       </div>
+      <button type="submit" class="add-btn" title="Add task to list">Add</button>
     </form>
 
     <div class="toolbar">

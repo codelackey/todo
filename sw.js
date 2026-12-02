@@ -1,4 +1,4 @@
-const CACHE_NAME = 'todo-cache-v10';
+const CACHE_NAME = 'todo-cache-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './storage.js',
   './ui.js',
   './manifest.json',
+  './favicon.png',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -31,6 +32,14 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+      return fetch(event.request).catch(() => {
+        if (new URL(event.request.url).pathname.endsWith('/favicon.ico')) {
+          return caches.match('./favicon.png');
+        }
+        return new Response('', { status: 404, statusText: 'Not Found' });
+      });
+    })
   );
 });

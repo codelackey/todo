@@ -46,7 +46,7 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
 }
 
 .todo-form input,
-#category-filter {
+.toolbar select {
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -97,10 +97,16 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
   font-weight: 600;
 }
 
-#category-filter {
-  padding: 0.3rem 0.6rem;
-  font-size: 0.875rem;
-  max-width: 190px;
+.toolbar-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.toolbar select {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.85rem;
+  max-width: 165px;
 }
 
 .todo-list { list-style: none; }
@@ -150,9 +156,7 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
   cursor: pointer;
 }
 
-.category-badge:hover {
-  background: #dbeafe;
-}
+.category-badge:hover { background: #dbeafe; }
 
 .todo-item.late {
   background: var(--late-bg);

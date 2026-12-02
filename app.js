@@ -4,6 +4,7 @@ const STORAGE_KEY = 'vanilla_todos_v1';
 let todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentFilter = 'all';
 let currentCategory = 'all';
+let currentSort = 'added';
 
 // DOM Elements
 const form = document.getElementById('todo-form');
@@ -16,6 +17,7 @@ const list = document.getElementById('todo-list');
 const itemsLeft = document.getElementById('items-left');
 const filterButtons = document.querySelectorAll('.filters button');
 const categoryFilter = document.getElementById('category-filter');
+const sortSelect = document.getElementById('sort-by');
 const clearCompletedBtn = document.getElementById('clear-completed');
 const exportBtn = document.getElementById('export-btn');
 const importBtn = document.getElementById('import-btn');
@@ -86,6 +88,15 @@ function render() {
       currentCategory === 'all' || todo.category === currentCategory;
     return matchesStatus && matchesCategory;
   });
+
+  if (currentSort === 'dueDate') {
+    visibleTodos.sort((a, b) => {
+      if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+      if (a.dueDate) return -1;
+      if (b.dueDate) return 1;
+      return 0;
+    });
+  }
 
   visibleTodos.forEach(todo => {
     const late = isLate(todo);
@@ -207,6 +218,11 @@ filterButtons.forEach(btn => {
 categoryFilter.addEventListener('change', () => {
   currentCategory = categoryFilter.value;
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
+  render();
+});
+
+sortSelect.addEventListener('change', () => {
+  currentSort = sortSelect.value;
   render();
 });
 

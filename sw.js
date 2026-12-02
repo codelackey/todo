@@ -1,9 +1,10 @@
-const CACHE_NAME = 'todo-cache-v6';
+const CACHE_NAME = 'todo-cache-v8';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './storage.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

@@ -63,9 +63,11 @@ form.addEventListener('submit', e => {
   });
 
   input.value = dateInput.value = noteInput.value = '';
+  dateInput.type = 'text';
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   editingId = null;
   commit();
+
 });
 
 list.addEventListener('click', e => {

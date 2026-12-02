@@ -28,7 +28,10 @@
         >
         <input 
           id="todo-date" 
-          type="date" 
+          type="text"
+          onfocus="this.type='date'"
+          onblur="if(!this.value) this.type='text'"
+          placeholder="Target date"
           aria-label="Target due date"
           title="Optional target due date"
         >

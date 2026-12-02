@@ -3,21 +3,24 @@ const STORAGE_KEY = 'vanilla_todos_v1';
 // State
 let todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let currentFilter = 'all';
+let currentCategory = 'all';
 
 // DOM Elements
 const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
 const dateInput = document.getElementById('todo-date');
+const categoryInput = document.getElementById('todo-category');
+const categorySuggestions = document.getElementById('category-suggestions');
 const noteInput = document.getElementById('todo-note');
 const list = document.getElementById('todo-list');
 const itemsLeft = document.getElementById('items-left');
 const filterButtons = document.querySelectorAll('.filters button');
+const categoryFilter = document.getElementById('category-filter');
 const clearCompletedBtn = document.getElementById('clear-completed');
 const exportBtn = document.getElementById('export-btn');
 const importBtn = document.getElementById('import-btn');
 const importFile = document.getElementById('import-file');
 
-// Local YYYY-MM-DD string (avoids UTC timezone shift)
 function getLocalToday() {
   const now = new Date();
   const y = now.getFullYear();
@@ -39,6 +42,32 @@ function formatDate(yyyyMmDd) {
   });
 }
 
+// Keep category dropdown and autocomplete datalist synced with current tasks
+function syncCategories() {
+  const categories = [...new Set(todos.map(t => t.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+
+  if (currentCategory !== 'all' && !categories.includes(currentCategory)) {
+    currentCategory = 'all';
+  }
+
+  categoryFilter.innerHTML = '<option value="all">All categories</option>';
+  categorySuggestions.innerHTML = '';
+
+  categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    categoryFilter.appendChild(opt);
+
+    const suggestion = document.createElement('option');
+    suggestion.value = cat;
+    categorySuggestions.appendChild(suggestion);
+  });
+
+  categoryFilter.value = currentCategory;
+}
+
 // Save & Render
 function commit() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
@@ -46,12 +75,16 @@ function commit() {
 }
 
 function render() {
+  syncCategories();
   list.innerHTML = '';
 
   const visibleTodos = todos.filter(todo => {
-    if (currentFilter === 'active') return !todo.completed;
-    if (currentFilter === 'completed') return todo.completed;
-    return true;
+    const matchesStatus =
+      currentFilter === 'active' ? !todo.completed :
+      currentFilter === 'completed' ? todo.completed : true;
+    const matchesCategory =
+      currentCategory === 'all' || todo.category === currentCategory;
+    return matchesStatus && matchesCategory;
   });
 
   visibleTodos.forEach(todo => {
@@ -72,15 +105,24 @@ function render() {
     title.textContent = todo.text;
     content.appendChild(title);
 
-    if (todo.dueDate || todo.note) {
+    if (todo.category || todo.dueDate || todo.note) {
       const meta = document.createElement('div');
       meta.className = 'todo-meta';
 
+      if (todo.category) {
+        const catBadge = document.createElement('button');
+        catBadge.type = 'button';
+        catBadge.className = 'badge category-badge';
+        catBadge.textContent = todo.category;
+        catBadge.title = `Filter by ${todo.category}`;
+        meta.appendChild(catBadge);
+      }
+
       if (todo.dueDate) {
-        const badge = document.createElement('span');
-        badge.className = 'due-badge';
-        badge.textContent = `${late ? 'Overdue: ' : 'Due: '}${formatDate(todo.dueDate)}`;
-        meta.appendChild(badge);
+        const dueBadge = document.createElement('span');
+        dueBadge.className = 'badge due-badge';
+        dueBadge.textContent = `${late ? 'Overdue: ' : 'Due: '}${formatDate(todo.dueDate)}`;
+        meta.appendChild(dueBadge);
       }
 
       if (todo.note) {
@@ -101,7 +143,10 @@ function render() {
     list.appendChild(li);
   });
 
-  const activeCount = todos.filter(t => !t.completed).length;
+  const scopedTodos = currentCategory === 'all'
+    ? todos
+    : todos.filter(t => t.category === currentCategory);
+  const activeCount = scopedTodos.filter(t => !t.completed).length;
   itemsLeft.textContent = `${activeCount} item${activeCount === 1 ? '' : 's'} left`;
 }
 
@@ -115,6 +160,7 @@ form.addEventListener('submit', e => {
     id: crypto.randomUUID(),
     text,
     dueDate: dateInput.value || '',
+    category: categoryInput.value.trim(),
     note: noteInput.value.trim(),
     completed: false
   });
@@ -122,6 +168,7 @@ form.addEventListener('submit', e => {
   input.value = '';
   dateInput.value = '';
   noteInput.value = '';
+  categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   commit();
 });
 
@@ -134,6 +181,12 @@ list.addEventListener('click', e => {
     const todo = todos.find(t => t.id === id);
     if (todo) todo.completed = e.target.checked;
     commit();
+  }
+
+  if (e.target.matches('.category-badge')) {
+    currentCategory = e.target.textContent;
+    categoryInput.value = currentCategory;
+    render();
   }
 
   if (e.target.matches('.delete-btn')) {
@@ -151,8 +204,17 @@ filterButtons.forEach(btn => {
   });
 });
 
+categoryFilter.addEventListener('change', () => {
+  currentCategory = categoryFilter.value;
+  categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
+  render();
+});
+
 clearCompletedBtn.addEventListener('click', () => {
-  todos = todos.filter(t => !t.completed);
+  todos = todos.filter(t => {
+    if (!t.completed) return true;
+    return currentCategory !== 'all' && t.category !== currentCategory;
+  });
   commit();
 });
 
@@ -185,6 +247,7 @@ importFile.addEventListener('change', async e => {
         id: typeof item.id === 'string' ? item.id : crypto.randomUUID(),
         text: item.text.trim(),
         dueDate: typeof item.dueDate === 'string' ? item.dueDate : '',
+        category: typeof item.category === 'string' ? item.category.trim() : '',
         note: typeof item.note === 'string' ? item.note.trim() : '',
         completed: Boolean(item.completed)
       }));

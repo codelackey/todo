@@ -26,18 +26,33 @@
         <input id="todo-date" type="date" aria-label="Target date">
         <button type="submit">Add</button>
       </div>
-      <input 
-        id="todo-note" 
-        type="text" 
-        placeholder="Optional note..." 
-        autocomplete="off"
-      >
+      <div class="form-row">
+        <input 
+          id="todo-category" 
+          type="text" 
+          list="category-suggestions"
+          placeholder="Category (e.g., Shopping)" 
+          autocomplete="off"
+        >
+        <datalist id="category-suggestions"></datalist>
+        <input 
+          id="todo-note" 
+          type="text" 
+          placeholder="Optional note..." 
+          autocomplete="off"
+        >
+      </div>
     </form>
 
-    <div class="filters" role="group" aria-label="Filter tasks">
-      <button type="button" data-filter="all" class="active">All</button>
-      <button type="button" data-filter="active">Active</button>
-      <button type="button" data-filter="completed">Completed</button>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button type="button" data-filter="all" class="active">All</button>
+        <button type="button" data-filter="active">Active</button>
+        <button type="button" data-filter="completed">Completed</button>
+      </div>
+      <select id="category-filter" aria-label="Filter by category">
+        <option value="all">All categories</option>
+      </select>
     </div>
 
     <ul id="todo-list" class="todo-list"></ul>

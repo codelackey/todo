@@ -1,6 +1,6 @@
 # Vanilla Todo
 
-Riff on the canonical todo list—built entirely with plain HTML, CSS, and modular vanilla JavaScript. An Offline-capable PWA, with zero frameworks, zero build steps, and zero external dependencies.
+Riff on the canonical todo list—built entirely with plain HTML, CSS, and modular vanilla JavaScript. An Offline-capable PWA, with zero frameworks, zero build steps, and zero external dependencies. Using local storage, no backend required.
 
 ## Features
 

@@ -15,14 +15,23 @@
     <h1>Tasks</h1>
 
     <form id="todo-form" class="todo-form">
+      <div class="form-row">
+        <input 
+          id="todo-input" 
+          type="text" 
+          placeholder="What needs to be done?" 
+          autocomplete="off" 
+          required
+        >
+        <input id="todo-date" type="date" aria-label="Target date">
+        <button type="submit">Add</button>
+      </div>
       <input 
-        id="todo-input" 
+        id="todo-note" 
         type="text" 
-        placeholder="What needs to be done?" 
-        autocomplete="off" 
-        required
+        placeholder="Optional note..." 
+        autocomplete="off"
       >
-      <button type="submit">Add</button>
     </form>
 
     <div class="filters" role="group" aria-label="Filter tasks">

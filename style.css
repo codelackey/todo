@@ -5,6 +5,9 @@
   --muted: #6b7280;
   --accent: #2563eb;
   --border: #e5e7eb;
+  --late-bg: #fef2f2;
+  --late-border: #fca5a5;
+  --late-text: #b91c1c;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,7 +23,7 @@ body {
 
 .app {
   width: 100%;
-  max-width: 480px;
+  max-width: 520px;
   background: var(--card);
   padding: 1.5rem;
   border-radius: 12px;
@@ -31,20 +34,30 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
 
 .todo-form {
   display: flex;
+  flex-direction: column;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.todo-form input {
-  flex: 1;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 1rem;
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
+.todo-form input {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+#todo-input { flex: 1 1 200px; }
+#todo-date { color: var(--muted); }
+
 .todo-form button {
-  padding: 0.6rem 1.1rem;
+  padding: 0.55rem 1.1rem;
   background: var(--accent);
   color: white;
   border: none;
@@ -78,15 +91,52 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
 
 .todo-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.65rem 0;
+  padding: 0.75rem 0.5rem;
   border-bottom: 1px solid var(--border);
+  border-radius: 6px;
 }
 
-.todo-item span { flex: 1; word-break: break-word; }
+.todo-item input[type="checkbox"] { margin-top: 0.25rem; }
 
-.todo-item.completed span {
+.todo-content {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.todo-title { display: block; }
+
+.todo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.due-badge {
+  background: var(--bg);
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Overdue highlighting (active tasks past target date) */
+.todo-item.late {
+  background: var(--late-bg);
+  border-left: 3px solid var(--late-border);
+}
+
+.todo-item.late .due-badge {
+  background: #fee2e2;
+  color: var(--late-text);
+  font-weight: 600;
+}
+
+.todo-item.completed .todo-title {
   text-decoration: line-through;
   color: var(--muted);
 }
@@ -111,10 +161,7 @@ h1 { font-size: 1.5rem; margin-bottom: 1rem; }
   color: var(--muted);
 }
 
-.footer-actions {
-  display: flex;
-  gap: 0.75rem;
-}
+.footer-actions { display: flex; gap: 0.75rem; }
 
 .footer button {
   background: none;

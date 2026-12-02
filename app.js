@@ -7,6 +7,8 @@ let currentFilter = 'all';
 // DOM Elements
 const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
+const dateInput = document.getElementById('todo-date');
+const noteInput = document.getElementById('todo-note');
 const list = document.getElementById('todo-list');
 const itemsLeft = document.getElementById('items-left');
 const filterButtons = document.querySelectorAll('.filters button');
@@ -14,6 +16,28 @@ const clearCompletedBtn = document.getElementById('clear-completed');
 const exportBtn = document.getElementById('export-btn');
 const importBtn = document.getElementById('import-btn');
 const importFile = document.getElementById('import-file');
+
+// Local YYYY-MM-DD string (avoids UTC timezone shift)
+function getLocalToday() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isLate(todo) {
+  return !todo.completed && Boolean(todo.dueDate) && todo.dueDate < getLocalToday();
+}
+
+function formatDate(yyyyMmDd) {
+  const [y, m, d] = yyyyMmDd.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
 
 // Save & Render
 function commit() {
@@ -31,23 +55,49 @@ function render() {
   });
 
   visibleTodos.forEach(todo => {
+    const late = isLate(todo);
     const li = document.createElement('li');
-    li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+    li.className = `todo-item${todo.completed ? ' completed' : ''}${late ? ' late' : ''}`;
     li.dataset.id = todo.id;
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = todo.completed;
 
-    const span = document.createElement('span');
-    span.textContent = todo.text;
+    const content = document.createElement('div');
+    content.className = 'todo-content';
+
+    const title = document.createElement('span');
+    title.className = 'todo-title';
+    title.textContent = todo.text;
+    content.appendChild(title);
+
+    if (todo.dueDate || todo.note) {
+      const meta = document.createElement('div');
+      meta.className = 'todo-meta';
+
+      if (todo.dueDate) {
+        const badge = document.createElement('span');
+        badge.className = 'due-badge';
+        badge.textContent = `${late ? 'Overdue: ' : 'Due: '}${formatDate(todo.dueDate)}`;
+        meta.appendChild(badge);
+      }
+
+      if (todo.note) {
+        const noteSpan = document.createElement('span');
+        noteSpan.textContent = todo.note;
+        meta.appendChild(noteSpan);
+      }
+
+      content.appendChild(meta);
+    }
 
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'delete-btn';
     deleteBtn.textContent = '×';
     deleteBtn.setAttribute('aria-label', 'Delete task');
 
-    li.append(checkbox, span, deleteBtn);
+    li.append(checkbox, content, deleteBtn);
     list.appendChild(li);
   });
 
@@ -64,10 +114,14 @@ form.addEventListener('submit', e => {
   todos.push({
     id: crypto.randomUUID(),
     text,
+    dueDate: dateInput.value || '',
+    note: noteInput.value.trim(),
     completed: false
   });
 
   input.value = '';
+  dateInput.value = '';
+  noteInput.value = '';
   commit();
 });
 
@@ -107,10 +161,9 @@ exportBtn.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(todos, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  const date = new Date().toISOString().slice(0, 10);
 
   link.href = url;
-  link.download = `todos-${date}.json`;
+  link.download = `todos-${getLocalToday()}.json`;
   link.click();
   URL.revokeObjectURL(url);
 });
@@ -126,12 +179,13 @@ importFile.addEventListener('change', async e => {
     const parsed = JSON.parse(await file.text());
     if (!Array.isArray(parsed)) throw new Error('Invalid format');
 
-    // Sanitize and normalize imported items
     todos = parsed
       .filter(item => item && typeof item.text === 'string' && item.text.trim())
       .map(item => ({
         id: typeof item.id === 'string' ? item.id : crypto.randomUUID(),
         text: item.text.trim(),
+        dueDate: typeof item.dueDate === 'string' ? item.dueDate : '',
+        note: typeof item.note === 'string' ? item.note.trim() : '',
         completed: Boolean(item.completed)
       }));
 

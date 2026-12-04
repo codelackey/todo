@@ -25,13 +25,22 @@ function makeEl(tag, props = {}, attrs = {}) {
   return el;
 }
 
-export function renderCategoryOptions(categories, currentCategory, filterEl, datalistEl) {
+export function renderCategoryOptions(categories, currentCategory, filterEl, datalistEl, chipsEl) {
   filterEl.replaceChildren(makeEl('option', { value: 'all', textContent: 'All categories' }));
   datalistEl.replaceChildren();
+  chipsEl.replaceChildren();
 
   categories.forEach(cat => {
     filterEl.appendChild(makeEl('option', { value: cat, textContent: cat }));
     datalistEl.appendChild(makeEl('option', { value: cat }));
+    chipsEl.appendChild(makeEl('button', {
+      type: 'button',
+      className: 'badge category-badge quick-chip',
+      textContent: cat,
+      title: `Use category "${cat}"`
+    }, {
+      'aria-label': `Use category ${cat}`
+    }));
   });
   filterEl.value = currentCategory;
 }

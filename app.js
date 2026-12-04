@@ -19,6 +19,7 @@ const categoryFilter = document.getElementById('category-filter');
 const sortSelect = document.getElementById('sort-by');
 const importFile = document.getElementById('import-file');
 const filterButtons = document.querySelectorAll('.filters button');
+const categoryChips = document.getElementById('category-chips');
 
 function commit() {
   saveTodos(todos);
@@ -28,7 +29,7 @@ function commit() {
 function render() {
   const categories = [...new Set(todos.map(t => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   if (currentCategory !== 'all' && !categories.includes(currentCategory)) currentCategory = 'all';
-  renderCategoryOptions(categories, currentCategory, categoryFilter, categorySuggestions);
+  renderCategoryOptions(categories, currentCategory, categoryFilter, categorySuggestions, categoryChips);
 
   const visible = todos.filter(t => {
     const okStatus = currentFilter === 'active' ? !t.completed : currentFilter === 'completed' ? t.completed : true;
@@ -137,6 +138,12 @@ categoryFilter.addEventListener('change', () => {
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   editingId = null;
   render();
+});
+
+categoryChips.addEventListener('click', e => {
+  if (e.target.matches('.quick-chip')) {
+    categoryInput.value = e.target.textContent;
+  }
 });
 
 sortSelect.addEventListener('change', () => { currentSort = sortSelect.value; render(); });

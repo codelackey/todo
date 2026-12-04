@@ -102,6 +102,10 @@ body {
   color: var(--text);
 }
 
+.date-field:not(.has-value) input[type="date"]:not(:focus)::-webkit-datetime-edit {
+  color: transparent;
+}
+
 .date-placeholder {
   position: absolute;
   left: 0.75rem;

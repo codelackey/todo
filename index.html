@@ -37,15 +37,15 @@
           autocomplete="off" 
           required
         >
-        <input 
-          id="todo-date" 
-          type="text"
-          onfocus="this.type='date'"
-          onblur="if(!this.value) this.type='text'"
-          placeholder="Target date"
-          aria-label="Target due date"
-          title="Optional target due date"
-        >
+        <div class="date-field">
+          <input 
+            id="todo-date" 
+            type="date"
+            aria-label="Target due date"
+            title="Optional target due date"
+          >
+          <span class="date-placeholder" aria-hidden="true">Target date</span>
+        </div>
       </div>
       <div class="form-row">
         <input 

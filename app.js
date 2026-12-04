@@ -8,10 +8,13 @@ let currentSort = 'added';
 let editingId = null;
 
 const form = document.getElementById('todo-form');
+const toggleFormBtn = document.getElementById('toggle-form-btn');
+const closeFormBtn = document.getElementById('close-form-btn');
 const input = document.getElementById('todo-input');
 const dateInput = document.getElementById('todo-date');
 const categoryInput = document.getElementById('todo-category');
 const categorySuggestions = document.getElementById('category-suggestions');
+const categoryChips = document.getElementById('category-chips');
 const noteInput = document.getElementById('todo-note');
 const list = document.getElementById('todo-list');
 const itemsLeft = document.getElementById('items-left');
@@ -19,7 +22,17 @@ const categoryFilter = document.getElementById('category-filter');
 const sortSelect = document.getElementById('sort-by');
 const importFile = document.getElementById('import-file');
 const filterButtons = document.querySelectorAll('.filters button');
-const categoryChips = document.getElementById('category-chips');
+
+function setFormOpen(isOpen) {
+  form.hidden = !isOpen;
+  toggleFormBtn.setAttribute('aria-expanded', String(isOpen));
+  toggleFormBtn.textContent = isOpen ? '−' : '+';
+  toggleFormBtn.title = isOpen ? 'Hide new task form' : 'Add new task';
+  if (isOpen) {
+    categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
+    input.focus();
+  }
+}
 
 function commit() {
   saveTodos(todos);
@@ -49,6 +62,10 @@ function render() {
   itemsLeft.textContent = `${activeCount} item${activeCount === 1 ? '' : 's'} left`;
 }
 
+toggleFormBtn.addEventListener('click', () => setFormOpen(form.hidden));
+closeFormBtn.addEventListener('click', () => setFormOpen(false));
+form.addEventListener('keydown', e => { if (e.key === 'Escape') setFormOpen(false); });
+
 form.addEventListener('submit', e => {
   e.preventDefault();
   const text = input.value.trim();
@@ -68,7 +85,11 @@ form.addEventListener('submit', e => {
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   editingId = null;
   commit();
+  input.focus();
+});
 
+categoryChips.addEventListener('click', e => {
+  if (e.target.matches('.quick-chip')) categoryInput.value = e.target.textContent;
 });
 
 list.addEventListener('click', e => {
@@ -140,12 +161,6 @@ categoryFilter.addEventListener('change', () => {
   render();
 });
 
-categoryChips.addEventListener('click', e => {
-  if (e.target.matches('.quick-chip')) {
-    categoryInput.value = e.target.textContent;
-  }
-});
-
 sortSelect.addEventListener('change', () => { currentSort = sortSelect.value; render(); });
 
 document.getElementById('clear-completed').addEventListener('click', () => {
@@ -171,4 +186,5 @@ importFile.addEventListener('change', async e => {
 });
 
 render();
+if (todos.length === 0) setFormOpen(true);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

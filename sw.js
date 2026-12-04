@@ -1,4 +1,4 @@
-const CACHE_NAME = 'todo-cache-v17';
+const CACHE_NAME = 'todo-cache-v19';
 const ASSETS = [
   './',
   './index.html',

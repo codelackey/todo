@@ -6,15 +6,27 @@
   <meta name="theme-color" content="#2563eb">
   <title>Vanilla Todo</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main class="app">
-    <h1>Tasks</h1>
-    <form id="todo-form" class="todo-form">
+    <header class="app-header">
+      <h1>Tasks</h1>
+      <button 
+        type="button" 
+        id="toggle-form-btn" 
+        class="fab-add" 
+        aria-expanded="false" 
+        aria-controls="todo-form"
+        aria-label="Open new task form"
+        title="Add new task"
+      >+</button>
+    </header>
+
+    <form id="todo-form" class="todo-form" hidden>
       <div class="form-row">
         <input 
           id="todo-input" 
@@ -30,7 +42,7 @@
           type="text"
           onfocus="this.type='date'"
           onblur="if(!this.value) this.type='text'"
-          placeholder="Optional target date"
+          placeholder="Target date"
           aria-label="Target due date"
           title="Optional target due date"
         >
@@ -56,7 +68,10 @@
         >
       </div>
       <div id="category-chips" class="category-chips" aria-label="Quick category picks"></div>
-      <button type="submit" class="add-btn" title="Add task to list">Add</button>
+      <div class="form-actions">
+        <button type="button" id="close-form-btn" class="btn-secondary" title="Close form (Esc)">Done</button>
+        <button type="submit" class="add-btn" title="Add task to list">Add</button>
+      </div>
     </form>
 
     <div class="toolbar">

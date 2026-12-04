@@ -34,6 +34,13 @@ function setFormOpen(isOpen) {
   }
 }
 
+function syncDatePlaceholder() {
+  dateInput.parentElement.classList.toggle('has-value', Boolean(dateInput.value));
+}
+
+dateInput.addEventListener('change', syncDatePlaceholder);
+
+
 function commit() {
   saveTodos(todos);
   render();
@@ -81,7 +88,7 @@ form.addEventListener('submit', e => {
   });
 
   input.value = dateInput.value = noteInput.value = '';
-  dateInput.type = 'text';
+  syncDatePlaceholder();
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   editingId = null;
   commit();
@@ -111,6 +118,8 @@ list.addEventListener('click', e => {
     editingId = null;
     render();
   } else if (e.target.matches('.delete-btn')) {
+    const todo = todos.find(t => t.id === id);
+    if (!todo || !confirm(`Delete "${todo.text}"?`)) return;
     if (editingId === id) editingId = null;
     todos = todos.filter(t => t.id !== id);
     commit();

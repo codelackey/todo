@@ -60,11 +60,14 @@ function createEditForm(todo) {
   );
 
   const actions = makeEl('div', { className: 'edit-actions' });
-  actions.append(
+  const delBtn = makeEl('button', { type: 'button', className: 'btn-danger delete-btn', textContent: 'Delete', title: 'Delete this task' }, { 'aria-label': `Delete task: ${todo.text}` });
+  const rightBtns = makeEl('div', { className: 'edit-right-actions' });
+  rightBtns.append(
     makeEl('button', { type: 'button', className: 'btn-secondary cancel-edit', textContent: 'Cancel', title: 'Discard changes (Esc)' }),
     makeEl('button', { type: 'submit', className: 'btn-primary', textContent: 'Save', title: 'Save changes (Enter)' })
   );
 
+  actions.append(delBtn, rightBtns);
   form.append(row1, row2, actions);
   return form;
 }
@@ -110,11 +113,7 @@ export function createTodoItem(todo, isEditing) {
     content.appendChild(meta);
   }
 
-  const actions = makeEl('div', { className: 'item-actions' });
   const editBtn = makeEl('button', { type: 'button', className: 'icon-btn edit-btn', textContent: '✎', title: 'Edit task' }, { 'aria-label': `Edit task: ${todo.text}` });
-  const delBtn = makeEl('button', { type: 'button', className: 'icon-btn delete-btn', textContent: '×', title: 'Delete task' }, { 'aria-label': `Delete task: ${todo.text}` });
-
-  actions.append(editBtn, delBtn);
-  li.append(checkbox, content, actions);
+  li.append(checkbox, content, editBtn);
   return li;
 }

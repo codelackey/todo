@@ -19,7 +19,7 @@ function formatDate(yyyyMmDd) {
   });
 }
 
-function makeEl(tag, props = {}, attrs = {}) {
+export function makeEl(tag, props = {}, attrs = {}) {
   const el = Object.assign(document.createElement(tag), props);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   return el;
@@ -38,11 +38,30 @@ export function renderCategoryOptions(categories, currentCategory, filterEl, dat
       className: 'badge category-badge quick-chip',
       textContent: cat,
       title: `Use category "${cat}"`
-    }, {
-      'aria-label': `Use category ${cat}`
-    }));
+    }, { 'aria-label': `Use category ${cat}` }));
   });
   filterEl.value = currentCategory;
+}
+
+export function createEditSubtaskRow(id, text = '') {
+  const li = makeEl('li', { className: 'edit-subtask-row' });
+  li.dataset.subId = id;
+  li.append(
+    makeEl('input', {
+      type: 'text',
+      name: 'subtaskText',
+      value: text,
+      required: true,
+      title: 'Edit subtask description'
+    }, { 'aria-label': 'Subtask description' }),
+    makeEl('button', {
+      type: 'button',
+      className: 'icon-btn remove-sub-btn',
+      textContent: '×',
+      title: 'Remove subtask'
+    }, { 'aria-label': `Remove subtask${text ? `: ${text}` : ''}` })
+  );
+  return li;
 }
 
 function createEditForm(todo) {
@@ -59,6 +78,17 @@ function createEditForm(todo) {
     makeEl('input', { type: 'text', name: 'note', value: todo.note || '', placeholder: 'Optional note...', autocomplete: 'off', title: 'Edit task note' }, { 'aria-label': 'Task note' })
   );
 
+  const subSection = makeEl('div', { className: 'edit-subtasks' });
+  const subList = makeEl('ul', { className: 'edit-subtask-list' });
+  (todo.subtasks || []).forEach(sub => subList.appendChild(createEditSubtaskRow(sub.id, sub.text)));
+
+  const addSubRow = makeEl('div', { className: 'form-row add-sub-row' });
+  addSubRow.append(
+    makeEl('input', { type: 'text', name: 'newSubtask', placeholder: 'Add subtask...', autocomplete: 'off', title: 'Enter subtask description' }, { 'aria-label': 'New subtask description' }),
+    makeEl('button', { type: 'button', className: 'btn-secondary add-sub-btn', textContent: '+ Subtask', title: 'Add subtask to list' })
+  );
+  subSection.append(subList, addSubRow);
+
   const actions = makeEl('div', { className: 'edit-actions' });
   const delBtn = makeEl('button', { type: 'button', className: 'btn-danger delete-btn', textContent: 'Delete', title: 'Delete this task' }, { 'aria-label': `Delete task: ${todo.text}` });
   const rightBtns = makeEl('div', { className: 'edit-right-actions' });
@@ -68,7 +98,7 @@ function createEditForm(todo) {
   );
 
   actions.append(delBtn, rightBtns);
-  form.append(row1, row2, actions);
+  form.append(row1, row2, subSection, actions);
   return form;
 }
 
@@ -86,6 +116,7 @@ export function createTodoItem(todo, isEditing) {
 
   const checkbox = makeEl('input', {
     type: 'checkbox',
+    className: 'task-checkbox',
     checked: todo.completed,
     title: todo.completed ? 'Mark task as active' : 'Mark task as completed'
   }, { 'aria-label': `Mark "${todo.text}" as ${todo.completed ? 'active' : 'completed'}` });
@@ -93,8 +124,17 @@ export function createTodoItem(todo, isEditing) {
   const content = makeEl('div', { className: 'todo-content' });
   content.appendChild(makeEl('span', { className: 'todo-title', textContent: todo.text, title: 'Double-click to edit task' }));
 
-  if (todo.category || todo.dueDate || todo.note) {
+  const subtasks = todo.subtasks || [];
+  if (todo.category || todo.dueDate || todo.note || subtasks.length > 0) {
     const meta = makeEl('div', { className: 'todo-meta' });
+    if (subtasks.length > 0) {
+      const doneCount = subtasks.filter(s => s.completed).length;
+      meta.appendChild(makeEl('span', {
+        className: 'badge subtask-badge',
+        textContent: `${doneCount}/${subtasks.length}`,
+        title: `${doneCount} of ${subtasks.length} subtasks completed`
+      }));
+    }
     if (todo.category) {
       meta.appendChild(makeEl('button', {
         type: 'button', className: 'badge category-badge',
@@ -113,14 +153,30 @@ export function createTodoItem(todo, isEditing) {
     content.appendChild(meta);
   }
 
+  if (subtasks.length > 0) {
+    const subUl = makeEl('ul', { className: 'subtask-list' }, { 'aria-label': `Subtasks for ${todo.text}` });
+    subtasks.forEach(sub => {
+      const subLi = makeEl('li', { className: `subtask-item${sub.completed ? ' completed' : ''}` });
+      subLi.dataset.subId = sub.id;
+      const subCheck = makeEl('input', {
+        type: 'checkbox',
+        className: 'subtask-checkbox',
+        checked: sub.completed,
+        title: sub.completed ? 'Mark subtask active' : 'Mark subtask completed'
+      }, { 'aria-label': `Mark "${sub.text}" as ${sub.completed ? 'active' : 'completed'}` });
+      subLi.append(subCheck, makeEl('span', { textContent: sub.text }));
+      subUl.appendChild(subLi);
+    });
+    content.appendChild(subUl);
+  }
+
   const editBtn = makeEl('button', {
     type: 'button',
     className: 'icon-btn edit-btn',
     textContent: '✎',
     title: 'Edit or remove task'
-  }, {
-    'aria-label': `Edit or remove task: ${todo.text}`
-  });
+  }, { 'aria-label': `Edit or remove task: ${todo.text}` });
+
   li.append(checkbox, content, editBtn);
   return li;
 }

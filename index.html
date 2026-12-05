@@ -16,7 +16,7 @@
     <header class="app-header">
       <div class="title-group">
         <h1>My Tasks</h1>
-        <span class="app-version" aria-label="Version 1.1" title="App version">v1.1</span>
+        <span class="app-version" aria-label="Version 1.27" title="App version">v1.27</span>
       </div>
       <button 
         type="button" 
@@ -71,6 +71,20 @@
         >
       </div>
       <div id="category-chips" class="category-chips" aria-label="Quick category picks"></div>
+      <div class="edit-subtasks">
+        <ul id="new-subtask-list" class="edit-subtask-list"></ul>
+        <div class="form-row add-sub-row">
+          <input 
+            id="new-subtask-input" 
+            type="text" 
+            placeholder="Optional subtask..." 
+            aria-label="New subtask description"
+            title="Enter optional subtask"
+            autocomplete="off"
+          >
+          <button type="button" id="add-new-sub-btn" class="btn-secondary" title="Add subtask to new task">+ Subtask</button>
+        </div>
+      </div>
       <div class="form-actions">
         <button type="button" id="close-form-btn" class="btn-secondary" title="Close form (Esc)">Done</button>
         <button type="submit" class="add-btn" title="Add task to list">Add</button>
@@ -88,7 +102,8 @@
           <option value="all">All categories</option>
         </select>
         <select id="sort-by" aria-label="Sort tasks" title="Change task sort order">
-          <option value="added">Sort: Added</option>
+          <option value="added">Sort: Oldest first</option>
+          <option value="newest">Sort: Newest first</option>
           <option value="dueDate">Sort: Due date</option>
         </select>
       </div>

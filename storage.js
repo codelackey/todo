@@ -30,6 +30,15 @@ export async function parseImportedFile(file) {
       dueDate: typeof item.dueDate === 'string' ? item.dueDate : '',
       category: typeof item.category === 'string' ? item.category.trim() : '',
       note: typeof item.note === 'string' ? item.note.trim() : '',
-      completed: Boolean(item.completed)
+      completed: Boolean(item.completed),
+      subtasks: Array.isArray(item.subtasks)
+        ? item.subtasks
+            .filter(sub => sub && typeof sub.text === 'string' && sub.text.trim())
+            .map(sub => ({
+              id: typeof sub.id === 'string' ? sub.id : crypto.randomUUID(),
+              text: sub.text.trim(),
+              completed: Boolean(sub.completed)
+            }))
+        : []
     }));
 }

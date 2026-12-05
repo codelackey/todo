@@ -321,6 +321,42 @@ body {
   color: var(--muted);
 }
 
+/* Subtasks */
+.subtask-list {
+  list-style: none;
+  margin-top: 0.5rem;
+  padding-left: 0.25rem;
+  border-left: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  padding-left: 0.4rem;
+}
+
+.subtask-item input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0;
+}
+
+.subtask-item input[type="checkbox"]:checked::after {
+  width: 0.26rem;
+  height: 0.5rem;
+  border-width: 0 2px 2px 0;
+}
+
+.subtask-item.completed span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
 .icon-btn {
   background: none;
   border: none;
@@ -341,6 +377,34 @@ body {
 .edit-form input[name="text"] { flex: 1 1 180px; }
 .edit-form input[name="category"] { flex: 1 1 130px; }
 .edit-form input[name="note"] { flex: 2 1 180px; }
+
+.edit-subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--border);
+}
+
+.edit-subtask-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.edit-subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.edit-subtask-row input,
+.add-sub-row input {
+  flex: 1;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.88rem;
+}
 
 .edit-actions {
   display: flex;

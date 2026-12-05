@@ -1,5 +1,5 @@
 import { loadTodos, saveTodos, exportTodos, parseImportedFile } from './storage.js';
-import { getLocalToday, renderCategoryOptions, createTodoItem } from './ui.js';
+import { getLocalToday, renderCategoryOptions, createTodoItem, createEditSubtaskRow } from './ui.js';
 
 let todos = loadTodos();
 let currentFilter = 'all';
@@ -16,6 +16,9 @@ const categoryInput = document.getElementById('todo-category');
 const categorySuggestions = document.getElementById('category-suggestions');
 const categoryChips = document.getElementById('category-chips');
 const noteInput = document.getElementById('todo-note');
+const newSubList = document.getElementById('new-subtask-list');
+const newSubInput = document.getElementById('new-subtask-input');
+const addNewSubBtn = document.getElementById('add-new-sub-btn');
 const list = document.getElementById('todo-list');
 const itemsLeft = document.getElementById('items-left');
 const categoryFilter = document.getElementById('category-filter');
@@ -38,9 +41,6 @@ function syncDatePlaceholder() {
   dateInput.parentElement.classList.toggle('has-value', Boolean(dateInput.value));
 }
 
-dateInput.addEventListener('change', syncDatePlaceholder);
-
-
 function commit() {
   saveTodos(todos);
   render();
@@ -57,7 +57,9 @@ function render() {
     return okStatus && okCat;
   });
 
-  if (currentSort === 'dueDate') {
+  if (currentSort === 'newest') {
+    visible.reverse();
+  } else if (currentSort === 'dueDate') {
     visible.sort((a, b) => (a.dueDate && b.dueDate ? a.dueDate.localeCompare(b.dueDate) : a.dueDate ? -1 : b.dueDate ? 1 : 0));
   }
 
@@ -69,14 +71,42 @@ function render() {
   itemsLeft.textContent = `${activeCount} item${activeCount === 1 ? '' : 's'} left`;
 }
 
+function appendNewSubtaskRow() {
+  const text = newSubInput.value.trim();
+  if (!text) return;
+  newSubList.appendChild(createEditSubtaskRow(crypto.randomUUID(), text));
+  newSubInput.value = '';
+  newSubInput.focus();
+}
+
 toggleFormBtn.addEventListener('click', () => setFormOpen(form.hidden));
 closeFormBtn.addEventListener('click', () => setFormOpen(false));
+dateInput.addEventListener('change', syncDatePlaceholder);
 form.addEventListener('keydown', e => { if (e.key === 'Escape') setFormOpen(false); });
+addNewSubBtn.addEventListener('click', appendNewSubtaskRow);
+newSubInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    appendNewSubtaskRow();
+  }
+});
+newSubList.addEventListener('click', e => {
+  if (e.target.matches('.remove-sub-btn')) e.target.closest('.edit-subtask-row')?.remove();
+});
 
 form.addEventListener('submit', e => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) return;
+
+  const subtasks = [...newSubList.querySelectorAll('.edit-subtask-row')].map(row => ({
+    id: row.dataset.subId,
+    text: row.querySelector('[name="subtaskText"]').value.trim(),
+    completed: false
+  })).filter(s => s.text);
+
+  const pendingSub = newSubInput.value.trim();
+  if (pendingSub) subtasks.push({ id: crypto.randomUUID(), text: pendingSub, completed: false });
 
   todos.push({
     id: crypto.randomUUID(),
@@ -84,10 +114,12 @@ form.addEventListener('submit', e => {
     dueDate: dateInput.value || '',
     category: categoryInput.value.trim(),
     note: noteInput.value.trim(),
-    completed: false
+    completed: false,
+    subtasks
   });
 
-  input.value = dateInput.value = noteInput.value = '';
+  input.value = dateInput.value = noteInput.value = newSubInput.value = '';
+  newSubList.replaceChildren();
   syncDatePlaceholder();
   categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
   editingId = null;
@@ -104,9 +136,19 @@ list.addEventListener('click', e => {
   if (!li) return;
   const id = li.dataset.id;
 
-  if (e.target.matches('input[type="checkbox"]')) {
+  if (e.target.matches('.task-checkbox')) {
     const todo = todos.find(t => t.id === id);
     if (todo) todo.completed = e.target.checked;
+    commit();
+  } else if (e.target.matches('.subtask-checkbox')) {
+    const todo = todos.find(t => t.id === id);
+    const sub = todo?.subtasks?.find(s => s.id === e.target.closest('.subtask-item').dataset.subId);
+    if (sub) {
+      sub.completed = e.target.checked;
+      if (todo.subtasks.length > 0) {
+        todo.completed = todo.subtasks.every(s => s.completed);
+      }
+    }
     commit();
   } else if (e.target.matches('.category-badge')) {
     currentCategory = categoryInput.value = e.target.textContent;
@@ -117,6 +159,16 @@ list.addEventListener('click', e => {
   } else if (e.target.matches('.cancel-edit')) {
     editingId = null;
     render();
+  } else if (e.target.matches('.add-sub-btn')) {
+    const editForm = li.querySelector('.edit-form');
+    const subInput = editForm.querySelector('[name="newSubtask"]');
+    const text = subInput.value.trim();
+    if (!text) return;
+    editForm.querySelector('.edit-subtask-list').appendChild(createEditSubtaskRow(crypto.randomUUID(), text));
+    subInput.value = '';
+    subInput.focus();
+  } else if (e.target.matches('.remove-sub-btn')) {
+    e.target.closest('.edit-subtask-row')?.remove();
   } else if (e.target.matches('.delete-btn')) {
     const todo = todos.find(t => t.id === id);
     if (!todo || !confirm(`Delete "${todo.text}"?`)) return;
@@ -134,6 +186,16 @@ list.addEventListener('dblclick', e => {
   }
 });
 
+list.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && editingId) {
+    editingId = null;
+    render();
+  } else if (e.key === 'Enter' && e.target.matches('[name="newSubtask"]')) {
+    e.preventDefault();
+    e.target.closest('.add-sub-row').querySelector('.add-sub-btn').click();
+  }
+});
+
 list.addEventListener('submit', e => {
   if (!e.target.matches('.edit-form')) return;
   e.preventDefault();
@@ -145,13 +207,23 @@ list.addEventListener('submit', e => {
     todo.dueDate = e.target.querySelector('[name="dueDate"]').value || '';
     todo.category = e.target.querySelector('[name="category"]').value.trim();
     todo.note = e.target.querySelector('[name="note"]').value.trim();
+
+    const prevMap = new Map((todo.subtasks || []).map(s => [s.id, s.completed]));
+    const updatedSubs = [...e.target.querySelectorAll('.edit-subtask-row')].map(row => ({
+      id: row.dataset.subId,
+      text: row.querySelector('[name="subtaskText"]').value.trim(),
+      completed: Boolean(prevMap.get(row.dataset.subId))
+    })).filter(s => s.text);
+
+    const pendingNew = e.target.querySelector('[name="newSubtask"]').value.trim();
+    if (pendingNew) updatedSubs.push({ id: crypto.randomUUID(), text: pendingNew, completed: false });
+    todo.subtasks = updatedSubs;
+    if (todo.subtasks.length > 0) {
+      todo.completed = todo.subtasks.every(s => s.completed);
+    }
   }
   editingId = null;
   commit();
-});
-
-list.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && editingId) { editingId = null; render(); }
 });
 
 filterButtons.forEach(btn => btn.addEventListener('click', () => {

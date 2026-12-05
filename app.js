@@ -26,7 +26,23 @@ const sortSelect = document.getElementById('sort-by');
 const importFile = document.getElementById('import-file');
 const filterButtons = document.querySelectorAll('.filters button');
 
+function hasUnsavedNewTask() {
+  return Boolean(
+    input.value.trim() ||
+    noteInput.value.trim() ||
+    newSubInput.value.trim() ||
+    newSubList.children.length > 0
+  );
+}
+
 function setFormOpen(isOpen) {
+  if (!isOpen && !form.hidden && hasUnsavedNewTask()) {
+    if (!confirm('Discard unsaved task?')) return;
+    input.value = dateInput.value = noteInput.value = newSubInput.value = '';
+    newSubList.replaceChildren();
+    syncDatePlaceholder();
+  }
+
   form.hidden = !isOpen;
   toggleFormBtn.setAttribute('aria-expanded', String(isOpen));
   toggleFormBtn.textContent = isOpen ? '−' : '+';
@@ -35,6 +51,32 @@ function setFormOpen(isOpen) {
     categoryInput.value = currentCategory === 'all' ? '' : currentCategory;
     input.focus();
   }
+}
+
+function hasUnsavedEdit(editForm, todo) {
+  if (!editForm || !todo) return false;
+  const textChanged = editForm.querySelector('[name="text"]').value.trim() !== todo.text;
+  const dateChanged = (editForm.querySelector('[name="dueDate"]').value || '') !== (todo.dueDate || '');
+  const catChanged = editForm.querySelector('[name="category"]').value.trim() !== (todo.category || '');
+  const noteChanged = editForm.querySelector('[name="note"]').value.trim() !== (todo.note || '');
+  const pendingSub = Boolean(editForm.querySelector('[name="newSubtask"]').value.trim());
+
+  const origSubs = todo.subtasks || [];
+  const rows = [...editForm.querySelectorAll('.edit-subtask-row')];
+  const subsChanged = rows.length !== origSubs.length || rows.some((row, i) => (
+    row.dataset.subId !== origSubs[i].id ||
+    row.querySelector('[name="subtaskText"]').value.trim() !== origSubs[i].text
+  ));
+
+  return textChanged || dateChanged || catChanged || noteChanged || pendingSub || subsChanged;
+}
+
+function tryCancelEdit() {
+  const editForm = list.querySelector('.edit-form');
+  const todo = todos.find(t => t.id === editingId);
+  if (hasUnsavedEdit(editForm, todo) && !confirm('Discard unsaved changes?')) return;
+  editingId = null;
+  render();
 }
 
 function syncDatePlaceholder() {
@@ -157,8 +199,7 @@ list.addEventListener('click', e => {
     editingId = id;
     render();
   } else if (e.target.matches('.cancel-edit')) {
-    editingId = null;
-    render();
+    tryCancelEdit();
   } else if (e.target.matches('.add-sub-btn')) {
     const editForm = li.querySelector('.edit-form');
     const subInput = editForm.querySelector('[name="newSubtask"]');
@@ -188,8 +229,7 @@ list.addEventListener('dblclick', e => {
 
 list.addEventListener('keydown', e => {
   if (e.key === 'Escape' && editingId) {
-    editingId = null;
-    render();
+    tryCancelEdit();
   } else if (e.key === 'Enter' && e.target.matches('[name="newSubtask"]')) {
     e.preventDefault();
     e.target.closest('.add-sub-row').querySelector('.add-sub-btn').click();

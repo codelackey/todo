@@ -4,12 +4,16 @@ Riff on the canonical todo list—built entirely with plain HTML, CSS, and modul
 
 ## Features
 
-* **Categories & Focused Lists:** Tag tasks with custom categories (with `<datalist>` autocomplete) and filter down to a single category—such as a standalone shopping or packing list—by selecting from the dropdown or clicking any task's category badge.
-* **Target Dates & Overdue Highlighting:** Set optional due dates using the native date picker, sort chronologically or by creation order, and automatically highlight overdue active tasks.
-* **Optional Notes & Inline Editing:** Attach extra context to any task and click the edit button (`✎`) or double-click a task to update its title, due date, category, or note inline.
-* **Offline-First & Installable (PWA):** Includes a Web App Manifest and Service Worker (`sw.js`) so the app can be installed to a phone, tablet, or Chromebook home screen and used completely offline.
-* **Private Local Storage & JSON Backups:** All tasks stay strictly inside the user's browser `localStorage` (no backend or account required), with one-click **Export** and **Import** JSON backup support for moving lists across devices.
-* **Accessible by Design:** Uses semantic HTML, `aria-label`, `aria-pressed`, `aria-live`, and descriptive hover tooltips across all controls.
+## Features
+
+* **Subtasks & Progress Tracking:** Nest checklists under tasks, view live completion badges (e.g., `2/4`), and auto-complete parent tasks when finished.
+* **Collapsible New-Task Form:** Keep your view clean using a `+` toggle, complete with a **Close** button and an unsaved-draft confirmation guard.
+* **Categories & Quick-Tap Chips:** Tag tasks using `<datalist>` autocomplete or one-tap chips, and filter lists by selecting category badges.
+* **Target Dates & Sorting:** Add due dates via a mobile date picker, highlight overdue items, and sort by **Oldest**, **Newest**, or **Due date**.
+* **Optional Notes & Inline Editing:** Attach notes and edit task details inline via the edit button (`✎`) or double-click, featuring cancellation and deletion guards.
+* **Offline-First (PWA):** Features a Web App Manifest and Service Worker (`sw.js`) for full offline use and home screen installation.
+* **Local Storage & JSON Backups:** Stores data privately in browser `localStorage` with one-click JSON **Export** and **Import** support.
+* **Accessible by Design:** Built with semantic HTML, ARIA attributes (`aria-label`, `aria-pressed`, `aria-live`), and descriptive tooltips.
 
 ## Project Structure
 

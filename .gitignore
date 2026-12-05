@@ -17,4 +17,4 @@ build/
 
 # Logs
 *.log
-make-icons.js
+#make-icons.js

@@ -113,7 +113,14 @@ export function createTodoItem(todo, isEditing) {
     content.appendChild(meta);
   }
 
-  const editBtn = makeEl('button', { type: 'button', className: 'icon-btn edit-btn', textContent: '✎', title: 'Edit task' }, { 'aria-label': `Edit task: ${todo.text}` });
+  const editBtn = makeEl('button', {
+    type: 'button',
+    className: 'icon-btn edit-btn',
+    textContent: '✎',
+    title: 'Edit or remove task'
+  }, {
+    'aria-label': `Edit or remove task: ${todo.text}`
+  });
   li.append(checkbox, content, editBtn);
   return li;
 }
